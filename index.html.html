@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu Gerador de QR Code Mutável</title>
+  <!-- Biblioteca para geração do QR Code -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 500px;
+      margin: 40px auto;
+      padding: 20px;
+      text-align: center;
+      background-color: #f4f6f9;
+    }
+    .card {
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    h2 {
+      margin-bottom: 25px;
+      color: #1a1a1a;
+    }
+    .form-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .btn-primary {
+      background-color: #007bff;
+      color: white;
+    }
+    .btn-primary:hover {
+      background-color: #0056b3;
+    }
+    .btn-success {
+      background-color: #28a745;
+      color: white;
+    }
+    .btn-success:hover {
+      background-color: #218838;
+    }
+    #qrcode {
+      margin-top: 25px;
+      display: flex;
+      justify-content: center;
+      min-height: 256px;
+    }
+    #qrcode img, #qrcode canvas {
+      border: 8px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      border-radius: 4px;
+    }
+    #url-gerada {
+      margin-top: 15px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #555;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>Meu Gerador de QR Code Mutável</h2>
+
+    <div class="form-group">
+      <label for="idQr">ID do QR Code (ex: 1, 2, 8, cardapio):</label>
+      <input type="text" id="idQr" placeholder="Digite apenas o número/ID..." value="8">
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary" onclick="gerarQRCode()">Gerar Meu QR Code</button>
+      <button id="btnDownload" class="btn-success" onclick="baixarQRCode()">Baixar QR Code (PNG)</button>
+    </div>
+
+    <div id="qrcode"></div>
+    <div id="url-gerada"></div>
+  </div>
+
+  <script>
+    // Link base fixado internamente no código
+    const BASE_URL = "https://qrredirect.pedrovrprevost.workers.dev/";
+
+    function gerarQRCode() {
+      const idInput = document.getElementById("idQr").value.trim();
+      const qrContainer = document.getElementById("qrcode");
+      const urlText = document.getElementById("url-gerada");
+
+      if (!idInput) {
+        alert("Por favor, digite o ID do QR Code.");
+        return;
+      }
+
+      // Concatena o link base com o ID fornecido
+      const urlFinal = BASE_URL + "?id=" + encodeURIComponent(idInput);
+
+      // Limpa QR Code anterior
+      qrContainer.innerHTML = "";
+
+      // Gera o novo QR Code em alta resolução
+      new QRCode(qrContainer, {
+        text: urlFinal,
+        width: 256,
+        height: 256,
+        colorDark : "#000000",
+        colorLight : "#ffffff",
+        correctLevel : QRCode.CorrectLevel.H
+      });
+
+      urlText.innerHTML = "<strong>Link gravado no QR:</strong><br>" + urlFinal;
+    }
+
+    function baixarQRCode() {
+      const qrContainer = document.getElementById("qrcode");
+      const img = qrContainer.querySelector("img");
+      const canvas = qrContainer.querySelector("canvas");
+      const idInput = document.getElementById("idQr").value.trim() || "qrcode";
+
+      let imageSrc = "";
+
+      if (img && img.src && img.src.startsWith("data:image")) {
+        imageSrc = img.src;
+      } else if (canvas) {
+        imageSrc = canvas.toDataURL("image/png");
+      }
+
+      if (!imageSrc) {
+        alert("Aguarde o QR Code ser gerado ou clique em Gerar novamente.");
+        return;
+      }
+
+      const downloadLink = document.createElement("a");
+      downloadLink.href = imageSrc;
+      downloadLink.download = "qrcode_id_" + idInput + ".png";
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+    }
+
+    // Gera automaticamente o código padrão (8) ao abrir o ficheiro
+    window.onload = function() {
+      gerarQRCode();
+    };
+  </script>
+
+</body>
+</html>
